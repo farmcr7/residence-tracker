@@ -96,6 +96,11 @@ String tr(String key) {
     'Iran Residence Tracker': 'متتبع الإقامة في إيران',
     'Welcome to Iran Residence Tracker': 'أهلاً بك في متتبع الإقامة في إيران',
     'Welcome': 'أهلاً بك',
+    'Trip': 'رحلة رقم',
+    'Entry date to Iran': 'تاريخ الدخول إلى إيران',
+    'Exit date from Iran': 'تاريخ الخروج من إيران',
+    'Days in Iran': 'مدة البقاء في إيران',
+    'day(s)': 'يوم',
     'Developer': 'المطور',
     'Instagram': 'انستغرام',
     'Could not open the link.': 'تعذّر فتح الرابط.',
@@ -868,7 +873,7 @@ class _StudentHomeState extends State<StudentHome> {
           _themeButton(context),
           IconButton(
             tooltip: tr('Change language'),
-            onPressed: () => _showLanguageMenu(context),
+            onPressed: () => widget.onChangeLanguage(widget.language == 'ar' ? 'en' : 'ar'),
             icon: const Icon(Icons.language),
           ),
           PopupMenuButton<int>(
@@ -947,37 +952,6 @@ class _StudentHomeState extends State<StudentHome> {
       icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
     );
   }
-
-  void _showLanguageMenu(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ListTile(
-              leading: const Icon(Icons.language),
-              title: const Text('العربية'),
-              trailing: widget.language == 'ar' ? const Icon(Icons.check) : null,
-              onTap: () {
-                Navigator.pop(ctx);
-                widget.onChangeLanguage('ar');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.language),
-              title: const Text('English'),
-              trailing: widget.language == 'en' ? const Icon(Icons.check) : null,
-              onTap: () {
-                Navigator.pop(ctx);
-                widget.onChangeLanguage('en');
-              },
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
 }
 
 class DashboardPage extends StatelessWidget {
@@ -1002,6 +976,7 @@ class DashboardPage extends StatelessWidget {
     final progress = (stats.residenceDays / student.requiredDays).clamp(0.0, 1.0).toDouble();
     final currentOpen = records.any((r) => r.exitDate == null);
     final theme = Theme.of(context);
+    final numbers = tripNumbers(records);
 
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -1100,7 +1075,7 @@ class DashboardPage extends StatelessWidget {
         ...records.take(4).map((r) => Card(
               child: ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.flight)),
-                title: Text('${dateText(r.entryDate)} → ${r.exitDate == null ? tr('Ongoing') : dateText(r.exitDate)}'),
+                title: Text('${tr('Trip')} ${numbers[r.id] ?? ''}', style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: travelDetails(r),
                 trailing: IconButton(
                   tooltip: tr('Edit'),
@@ -1136,9 +1111,37 @@ Widget metricRows(BuildContext context, List<Widget> cards) {
   return Column(children: rows);
 }
 
-/// Shows page numbers, times and the note of a trip directly in the list.
+/// Days spent inside Iran during one trip. Same convention as the totals:
+/// the entry day counts, the exit day does not; an open stay counts through today.
+int tripDaysInIran(TravelRecord r) {
+  final entry = dateOnly(r.entryDate);
+  if (r.exitDate == null) {
+    final today = dateOnly(DateTime.now());
+    return today.isBefore(entry) ? 0 : today.difference(entry).inDays + 1;
+  }
+  final d = dateOnly(r.exitDate!).difference(entry).inDays;
+  return d < 0 ? 0 : d;
+}
+
+/// Sequential trip numbers by entry date (oldest = 1), keyed by record id.
+Map<int, int> tripNumbers(List<TravelRecord> records) {
+  final sorted = [...records]
+    ..sort((a, b) {
+      final c = a.entryDate.compareTo(b.entryDate);
+      return c != 0 ? c : (a.id ?? 0).compareTo(b.id ?? 0);
+    });
+  return {
+    for (var i = 0; i < sorted.length; i++)
+      if (sorted[i].id != null) sorted[i].id!: i + 1,
+  };
+}
+
+/// Shows dates, days in Iran, page numbers, times and the note of a trip.
 Widget travelDetails(TravelRecord r) {
   final lines = <String>[
+    '${tr('Entry date to Iran')}: ${dateText(r.entryDate)}',
+    '${tr('Exit date from Iran')}: ${r.exitDate == null ? tr('Ongoing') : dateText(r.exitDate)}',
+    '${tr('Days in Iran')}: ${tripDaysInIran(r)} ${tr('day(s)')}',
     if (r.passportPage.isNotEmpty) '${tr('Entry page')}: ${r.passportPage}',
     if (r.entryTime.isNotEmpty) '${tr('Entry time')}: ${r.entryTime}',
     if (r.exitDate != null && r.exitPassportPage.isNotEmpty) '${tr('Exit page')}: ${r.exitPassportPage}',
@@ -1168,6 +1171,7 @@ class HistoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final numbers = tripNumbers(records);
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -1181,7 +1185,7 @@ class HistoryPage extends StatelessWidget {
         ...records.map((r) => Card(
               child: ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.flight)),
-                title: Text('${tr('Entry')}: ${dateText(r.entryDate)}   |   ${tr('Exit')}: ${r.exitDate == null ? tr('Ongoing') : dateText(r.exitDate)}'),
+                title: Text('${tr('Trip')} ${numbers[r.id] ?? ''}', style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: travelDetails(r),
                 trailing: PopupMenuButton<String>(
                   onSelected: (v) => v == 'edit' ? onEdit(r) : onDelete(r),
@@ -1526,6 +1530,11 @@ Future<TravelRecord?> showTravelDialog(
   DateTime? exitDate = record?.exitDate;
   // An existing record without an exit date is an open stay.
   bool stillInside = record != null && record.exitDate == null;
+  final entryPageFocus = FocusNode();
+  final exitPageFocus = FocusNode();
+  // After a date is picked, jump straight to its page-number field.
+  void focusAfterPick(FocusNode node) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) => node.requestFocus());
 
   Future<DateTime?> chooseDate(BuildContext ctx, DateTime initial) => showDatePicker(
         context: ctx,
@@ -1548,15 +1557,18 @@ Future<TravelRecord?> showTravelDialog(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(tr('Entry date')),
+                  title: Text(tr('Entry date to Iran')),
                   subtitle: Text(dateText(entryDate)),
                   trailing: const Icon(Icons.login),
                   onTap: () async {
                     final picked = await chooseDate(ctx, entryDate);
-                    if (picked != null) setLocal(() => entryDate = picked);
+                    if (picked != null) {
+                      setLocal(() => entryDate = picked);
+                      focusAfterPick(entryPageFocus);
+                    }
                   },
                 ),
-                TextField(controller: entryPassport, decoration: InputDecoration(labelText: tr('Entry passport page (optional)'))),
+                TextField(controller: entryPassport, focusNode: entryPageFocus, decoration: InputDecoration(labelText: tr('Entry passport page (optional)'))),
                 const SizedBox(height: 12),
                 TextField(controller: entryTime, decoration: InputDecoration(labelText: tr('Entry time (optional)'), hintText: 'HH:mm')),
                 const SizedBox(height: 4),
@@ -1570,15 +1582,18 @@ Future<TravelRecord?> showTravelDialog(
                 if (!stillInside) ...[
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(tr('Exit date')),
+                    title: Text(tr('Exit date from Iran')),
                     subtitle: Text(dateText(exitDate)),
                     trailing: const Icon(Icons.logout),
                     onTap: () async {
                       final picked = await chooseDate(ctx, exitDate ?? entryDate);
-                      if (picked != null) setLocal(() => exitDate = picked);
+                      if (picked != null) {
+                        setLocal(() => exitDate = picked);
+                        focusAfterPick(exitPageFocus);
+                      }
                     },
                   ),
-                  TextField(controller: exitPassport, decoration: InputDecoration(labelText: tr('Exit passport page (optional)'))),
+                  TextField(controller: exitPassport, focusNode: exitPageFocus, decoration: InputDecoration(labelText: tr('Exit passport page (optional)'))),
                   const SizedBox(height: 12),
                   TextField(controller: exitTime, decoration: InputDecoration(labelText: tr('Exit time (optional)'), hintText: 'HH:mm')),
                 ],
