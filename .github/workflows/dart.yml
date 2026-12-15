@@ -24,4 +24,8 @@ jobs:
         run: flutter analyze
 
       - name: Run tests
+<<<<<<< HEAD
         run: flutter test
+=======
+        run: flutter test
+>>>>>>> 088c12299d852438a28b0df29f403a9df94fed72
