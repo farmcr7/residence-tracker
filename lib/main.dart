@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
@@ -47,7 +48,10 @@ class _InstagramLogoPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect.deflate(stroke / 2), Radius.circular(size.width * 0.28)),
+      RRect.fromRectAndRadius(
+        rect.deflate(stroke / 2),
+        Radius.circular(size.width * 0.28),
+      ),
       line,
     );
     canvas.drawCircle(rect.center, size.width * 0.22, line);
@@ -65,10 +69,14 @@ class _InstagramLogoPainter extends CustomPainter {
 Future<void> openInstagram(BuildContext context) async {
   var opened = false;
   try {
-    opened = await launchUrl(Uri.parse(instagramUrl), mode: LaunchMode.externalApplication);
+    opened = await launchUrl(
+      Uri.parse(instagramUrl),
+      mode: LaunchMode.externalApplication,
+    );
   } catch (_) {}
   if (!opened && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Could not open the link.'))));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(tr('Could not open the link.'))));
   }
 }
 
@@ -83,9 +91,11 @@ Future<void> main() async {
   }
   await AppDatabase.instance.database;
   final savedTheme = await AppDatabase.instance.getSetting('theme_mode');
-  runApp(ResidenceTrackerApp(
-    initialThemeMode: savedTheme == 'dark' ? ThemeMode.dark : ThemeMode.light,
-  ));
+  runApp(
+    ResidenceTrackerApp(
+      initialThemeMode: savedTheme == 'dark' ? ThemeMode.dark : ThemeMode.light,
+    ),
+  );
 }
 
 String appLanguage = 'ar';
@@ -125,7 +135,8 @@ String tr(String key) {
     'Residence permit status': 'حالة الإقامة الرسمية',
     'Permit is active': 'الإقامة الرسمية مفعّلة',
     'Permit is inactive': 'الإقامة الرسمية غير مفعّلة',
-    'Tap to activate or deactivate the permit.': 'اضغط لتفعيل أو إيقاف الإقامة الرسمية.',
+    'Tap to activate or deactivate the permit.':
+        'اضغط لتفعيل أو إيقاف الإقامة الرسمية.',
     'Residence progress': 'تقدم الإقامة',
     'Residence days': 'أيام الإقامة',
     'Absence days': 'أيام الأجازة المستخدمة',
@@ -259,32 +270,32 @@ class Student {
   int get requiredDays => requiredMonths * 30;
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'name': name,
-        'start_date': startDate.toIso8601String(),
-        'required_months': requiredMonths,
-        'leave_allowance': leaveAllowance,
-        'residence_mode': residenceMode,
-        'study_end_date': studyEndDate?.toIso8601String(),
-        'has_permit': hasPermit ? 1 : 0,
-        'stay_limit_days': stayLimitDays,
-        'daily_fine_toman': dailyFineToman,
-      };
+    'id': id,
+    'name': name,
+    'start_date': startDate.toIso8601String(),
+    'required_months': requiredMonths,
+    'leave_allowance': leaveAllowance,
+    'residence_mode': residenceMode,
+    'study_end_date': studyEndDate?.toIso8601String(),
+    'has_permit': hasPermit ? 1 : 0,
+    'stay_limit_days': stayLimitDays,
+    'daily_fine_toman': dailyFineToman,
+  };
 
   factory Student.fromMap(Map<String, Object?> map) => Student(
-        id: map['id'] as int?,
-        name: map['name'] as String,
-        startDate: DateTime.parse(map['start_date'] as String),
-        requiredMonths: map['required_months'] as int,
-        leaveAllowance: map['leave_allowance'] as int,
-        residenceMode: map['residence_mode'] as String,
-        studyEndDate: map['study_end_date'] == null
-            ? null
-            : DateTime.parse(map['study_end_date'] as String),
-        hasPermit: (map['has_permit'] as int) == 1,
-        stayLimitDays: map['stay_limit_days'] as int,
-        dailyFineToman: map['daily_fine_toman'] as int,
-      );
+    id: map['id'] as int?,
+    name: map['name'] as String,
+    startDate: DateTime.parse(map['start_date'] as String),
+    requiredMonths: map['required_months'] as int,
+    leaveAllowance: map['leave_allowance'] as int,
+    residenceMode: map['residence_mode'] as String,
+    studyEndDate: map['study_end_date'] == null
+        ? null
+        : DateTime.parse(map['study_end_date'] as String),
+    hasPermit: (map['has_permit'] as int) == 1,
+    stayLimitDays: map['stay_limit_days'] as int,
+    dailyFineToman: map['daily_fine_toman'] as int,
+  );
 }
 
 class TravelRecord {
@@ -311,30 +322,30 @@ class TravelRecord {
   });
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'student_id': studentId,
-        'entry_date': entryDate.toIso8601String(),
-        'entry_time': entryTime,
-        'exit_date': exitDate?.toIso8601String(),
-        'exit_time': exitTime,
-        'passport_page': passportPage,
-        'exit_passport_page': exitPassportPage,
-        'note': note,
-      };
+    'id': id,
+    'student_id': studentId,
+    'entry_date': entryDate.toIso8601String(),
+    'entry_time': entryTime,
+    'exit_date': exitDate?.toIso8601String(),
+    'exit_time': exitTime,
+    'passport_page': passportPage,
+    'exit_passport_page': exitPassportPage,
+    'note': note,
+  };
 
   factory TravelRecord.fromMap(Map<String, Object?> map) => TravelRecord(
-        id: map['id'] as int?,
-        studentId: map['student_id'] as int,
-        entryDate: DateTime.parse(map['entry_date'] as String),
-        entryTime: map['entry_time'] as String? ?? '',
-        exitDate: map['exit_date'] == null
-            ? null
-            : DateTime.parse(map['exit_date'] as String),
-        exitTime: map['exit_time'] as String? ?? '',
-        passportPage: map['passport_page'] as String? ?? '',
-        exitPassportPage: map['exit_passport_page'] as String? ?? '',
-        note: map['note'] as String? ?? '',
-      );
+    id: map['id'] as int?,
+    studentId: map['student_id'] as int,
+    entryDate: DateTime.parse(map['entry_date'] as String),
+    entryTime: map['entry_time'] as String? ?? '',
+    exitDate: map['exit_date'] == null
+        ? null
+        : DateTime.parse(map['exit_date'] as String),
+    exitTime: map['exit_time'] as String? ?? '',
+    passportPage: map['passport_page'] as String? ?? '',
+    exitPassportPage: map['exit_passport_page'] as String? ?? '',
+    note: map['note'] as String? ?? '',
+  );
 }
 
 class AppDatabase {
@@ -364,9 +375,11 @@ class AppDatabase {
         // Additive only: no existing table or row is dropped or rewritten.
         if (oldVersion < 2) {
           await db.execute(
-              "ALTER TABLE travel_records ADD COLUMN exit_passport_page TEXT NOT NULL DEFAULT ''");
+            "ALTER TABLE travel_records ADD COLUMN exit_passport_page TEXT NOT NULL DEFAULT ''",
+          );
           await db.execute(
-              'CREATE TABLE IF NOT EXISTS app_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+            'CREATE TABLE IF NOT EXISTS app_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+          );
         }
       },
       onCreate: (db, version) async {
@@ -399,7 +412,8 @@ class AppDatabase {
           )
         ''');
         await db.execute(
-            'CREATE TABLE IF NOT EXISTS app_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+          'CREATE TABLE IF NOT EXISTS app_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+        );
       },
     );
     return _db!;
@@ -407,17 +421,21 @@ class AppDatabase {
 
   Future<String?> getSetting(String key) async {
     final db = await database;
-    final rows = await db.query('app_settings', where: 'key = ?', whereArgs: [key], limit: 1);
+    final rows = await db.query(
+      'app_settings',
+      where: 'key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
     return rows.isEmpty ? null : rows.first['value'] as String?;
   }
 
   Future<void> setSetting(String key, String value) async {
     final db = await database;
-    await db.insert(
-      'app_settings',
-      {'key': key, 'value': value},
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('app_settings', {
+      'key': key,
+      'value': value,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<Student>> getStudents() async {
@@ -439,7 +457,11 @@ class AppDatabase {
   Future<void> deleteStudent(int id) async {
     final db = await database;
     await db.transaction((txn) async {
-      await txn.delete('travel_records', where: 'student_id = ?', whereArgs: [id]);
+      await txn.delete(
+        'travel_records',
+        where: 'student_id = ?',
+        whereArgs: [id],
+      );
       await txn.delete('students', where: 'id = ?', whereArgs: [id]);
     });
   }
@@ -459,7 +481,12 @@ class AppDatabase {
     final db = await database;
     final map = record.toMap()..remove('id');
     if (record.id == null) return db.insert('travel_records', map);
-    await db.update('travel_records', map, where: 'id = ?', whereArgs: [record.id]);
+    await db.update(
+      'travel_records',
+      map,
+      where: 'id = ?',
+      whereArgs: [record.id],
+    );
     return record.id!;
   }
 
@@ -499,7 +526,8 @@ ResidenceStats calculateStats(
   final now = dateOnly(today);
   final start = dateOnly(student.startDate);
   var absence = 0;
-  final sorted = [...records]..sort((a, b) => a.entryDate.compareTo(b.entryDate));
+  final sorted = [...records]
+    ..sort((a, b) => a.entryDate.compareTo(b.entryDate));
 
   for (var i = 0; i < sorted.length; i++) {
     final record = sorted[i];
@@ -528,8 +556,9 @@ ResidenceStats calculateStats(
     if (sorted.isNotEmpty) {
       final firstEntry = dateOnly(sorted.first.entryDate);
       final countStart = firstEntry.isAfter(start) ? firstEntry : start;
-      final elapsed =
-          now.isBefore(countStart) ? 0 : now.difference(countStart).inDays + 1;
+      final elapsed = now.isBefore(countStart)
+          ? 0
+          : now.difference(countStart).inDays + 1;
       residence = (elapsed - absence).clamp(0, elapsed);
     }
   } else {
@@ -546,7 +575,10 @@ ResidenceStats calculateStats(
     }
   }
 
-  final remaining = (student.requiredDays - residence).clamp(0, student.requiredDays);
+  final remaining = (student.requiredDays - residence).clamp(
+    0,
+    student.requiredDays,
+  );
   final projected = student.residenceMode == 'continuous' && sorted.isNotEmpty
       ? now.add(Duration(days: remaining))
       : null;
@@ -558,7 +590,8 @@ ResidenceStats calculateStats(
       : now.difference(dateOnly(current.entryDate)).inDays + 1;
   final deadline = current == null
       ? null
-      : dateOnly(current.entryDate).add(Duration(days: student.stayLimitDays - 1));
+      : dateOnly(current.entryDate)
+            .add(Duration(days: student.stayLimitDays - 1));
   final overstay = student.hasPermit || current == null
       ? 0
       : (stayDays - student.stayLimitDays).clamp(0, 1000000);
@@ -576,7 +609,10 @@ ResidenceStats calculateStats(
 
 class ResidenceTrackerApp extends StatefulWidget {
   final ThemeMode initialThemeMode;
-  const ResidenceTrackerApp({super.key, this.initialThemeMode = ThemeMode.light});
+  const ResidenceTrackerApp({
+    super.key,
+    this.initialThemeMode = ThemeMode.light,
+  });
   @override
   State<ResidenceTrackerApp> createState() => _ResidenceTrackerAppState();
 }
@@ -586,29 +622,31 @@ class _ResidenceTrackerAppState extends State<ResidenceTrackerApp> {
   late ThemeMode themeMode = widget.initialThemeMode;
 
   void changeLanguage(String value) => setState(() {
-        language = value;
-        appLanguage = value;
-      });
+    language = value;
+    appLanguage = value;
+  });
 
   Future<void> toggleTheme() async {
     final next = themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
     setState(() => themeMode = next);
     try {
-      await AppDatabase.instance
-          .setSetting('theme_mode', next == ThemeMode.dark ? 'dark' : 'light');
+      await AppDatabase.instance.setSetting(
+        'theme_mode',
+        next == ThemeMode.dark ? 'dark' : 'light',
+      );
     } catch (_) {}
   }
 
   ThemeData _buildTheme(Brightness brightness) => ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF167D72),
-          brightness: brightness,
-        ),
-        useMaterial3: true,
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
-      );
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: const Color(0xFF167D72),
+      brightness: brightness,
+    ),
+    useMaterial3: true,
+    inputDecorationTheme: const InputDecorationTheme(
+      border: OutlineInputBorder(),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -620,7 +658,9 @@ class _ResidenceTrackerAppState extends State<ResidenceTrackerApp> {
       darkTheme: _buildTheme(Brightness.dark),
       themeMode: themeMode,
       home: Directionality(
-        textDirection: language == 'ar' ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+        textDirection: language == 'ar'
+            ? ui.TextDirection.rtl
+            : ui.TextDirection.ltr,
         child: StudentHome(
           key: ValueKey(language),
           onChangeLanguage: changeLanguage,
@@ -733,10 +773,20 @@ class _StudentHomeState extends State<StudentHome> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(tr('Delete student profile?')),
-        content: Text(tr('This permanently deletes this student and all of this student’s travel records.')),
+        content: Text(
+          tr(
+            'This permanently deletes this student and all of this student’s travel records.',
+          ),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Delete'))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr('Delete')),
+          ),
         ],
       ),
     );
@@ -761,8 +811,14 @@ class _StudentHomeState extends State<StudentHome> {
         title: Text(tr('Delete travel record?')),
         content: Text(tr('This travel record will be permanently deleted.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Delete'))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr('Delete')),
+          ),
         ],
       ),
     );
@@ -780,7 +836,9 @@ class _StudentHomeState extends State<StudentHome> {
 
     if (selected == null) {
       return Scaffold(
-        appBar: AppBar(actions: [_themeButton(context), const SizedBox(width: 8)]),
+        appBar: AppBar(
+          actions: [_themeButton(context), const SizedBox(width: 8)],
+        ),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -809,16 +867,23 @@ class _StudentHomeState extends State<StudentHome> {
                         ],
                       ),
                       const SizedBox(height: 22),
-                      Icon(Icons.flight_takeoff, size: 58, color: Theme.of(context).colorScheme.primary),
+                      Icon(
+                        Icons.flight_takeoff,
+                        size: 58,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                       const SizedBox(height: 18),
                       Text(
                         tr('Welcome'),
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        tr('Create your student profile to start tracking your residence days and travel history.'),
+                        tr(
+                          'Create your student profile to start tracking your residence days and travel history.',
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 24),
@@ -873,7 +938,8 @@ class _StudentHomeState extends State<StudentHome> {
           _themeButton(context),
           IconButton(
             tooltip: tr('Change language'),
-            onPressed: () => widget.onChangeLanguage(widget.language == 'ar' ? 'en' : 'ar'),
+            onPressed: () =>
+                widget.onChangeLanguage(widget.language == 'ar' ? 'en' : 'ar'),
             icon: const Icon(Icons.language),
           ),
           PopupMenuButton<int>(
@@ -887,14 +953,23 @@ class _StudentHomeState extends State<StudentHome> {
               }
             },
             itemBuilder: (context) => [
-              ...students.map((s) => PopupMenuItem<int>(
-                    value: s.id!,
-                    child: Row(children: [
-                      Icon(s.id == selected!.id ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 18),
+              ...students.map(
+                (s) => PopupMenuItem<int>(
+                  value: s.id!,
+                  child: Row(
+                    children: [
+                      Icon(
+                        s.id == selected!.id
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Text(s.name),
-                    ]),
-                  )),
+                    ],
+                  ),
+                ),
+              ),
               const PopupMenuDivider(),
               PopupMenuItem<int>(value: -1, child: Text(tr('Add student'))),
             ],
@@ -905,8 +980,14 @@ class _StudentHomeState extends State<StudentHome> {
               if (v == 'delete') _deleteStudent();
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: Text(tr('Edit current student'))),
-              PopupMenuItem(value: 'delete', child: Text(tr('Delete current student'))),
+              PopupMenuItem(
+                value: 'edit',
+                child: Text(tr('Edit current student')),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: Text(tr('Delete current student')),
+              ),
             ],
           ),
           const SizedBox(width: 8),
@@ -920,9 +1001,19 @@ class _StudentHomeState extends State<StudentHome> {
                   selectedIndex: page,
                   onDestinationSelected: (v) => setState(() => page = v),
                   destinations: [
-                    NavigationRailDestination(icon: const Icon(Icons.dashboard_outlined), selectedIcon: const Icon(Icons.dashboard), label: Text(tr('Dashboard'))),
-                    NavigationRailDestination(icon: const Icon(Icons.history), label: Text(tr('Travel history'))),
-                    NavigationRailDestination(icon: const Icon(Icons.settings_outlined), label: Text(tr('Settings'))),
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.dashboard_outlined),
+                      selectedIcon: const Icon(Icons.dashboard),
+                      label: Text(tr('Dashboard')),
+                    ),
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.history),
+                      label: Text(tr('Travel history')),
+                    ),
+                    NavigationRailDestination(
+                      icon: const Icon(Icons.settings_outlined),
+                      label: Text(tr('Settings')),
+                    ),
                   ],
                 ),
                 const VerticalDivider(width: 1),
@@ -936,9 +1027,18 @@ class _StudentHomeState extends State<StudentHome> {
               selectedIndex: page,
               onDestinationSelected: (v) => setState(() => page = v),
               destinations: [
-                NavigationDestination(icon: const Icon(Icons.dashboard_outlined), label: tr('Dashboard')),
-                NavigationDestination(icon: const Icon(Icons.history), label: tr('History')),
-                NavigationDestination(icon: const Icon(Icons.settings_outlined), label: tr('Settings')),
+                NavigationDestination(
+                  icon: const Icon(Icons.dashboard_outlined),
+                  label: tr('Dashboard'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.history),
+                  label: tr('History'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.settings_outlined),
+                  label: tr('Settings'),
+                ),
               ],
             ),
     );
@@ -973,7 +1073,9 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stats = calculateStats(student, records, DateTime.now());
-    final progress = (stats.residenceDays / student.requiredDays).clamp(0.0, 1.0).toDouble();
+    final progress = (stats.residenceDays / student.requiredDays)
+        .clamp(0.0, 1.0)
+        .toDouble();
     final currentOpen = records.any((r) => r.exitDate == null);
     final theme = Theme.of(context);
     final numbers = tripNumbers(records);
@@ -981,64 +1083,147 @@ class DashboardPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Welcome, ') + student.name, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text(student.residenceMode == 'continuous' ? tr('Continuous residence plan') : tr('Accumulated residence plan')),
-            ]),
-          ),
-          FilledButton.icon(onPressed: onAddTrip, icon: const Icon(Icons.add), label: Text(tr('Add trip'))),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('Welcome, ') + student.name,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    student.residenceMode == 'continuous'
+                        ? tr('Continuous residence plan')
+                        : tr('Accumulated residence plan'),
+                  ),
+                ],
+              ),
+            ),
+            FilledButton.icon(
+              onPressed: onAddTrip,
+              icon: const Icon(Icons.add),
+              label: Text(tr('Add trip')),
+            ),
+          ],
+        ),
         const SizedBox(height: 20),
         Card(
           child: SwitchListTile(
-            secondary: Icon(student.hasPermit ? Icons.verified_user : Icons.gpp_maybe_outlined, size: 30),
-            title: Text(tr('Residence permit status'), style: const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text(student.hasPermit ? tr('Permit is active') : tr('Permit is inactive')),
+            secondary: Icon(
+              student.hasPermit
+                  ? Icons.verified_user
+                  : Icons.gpp_maybe_outlined,
+              size: 30,
+            ),
+            title: Text(
+              tr('Residence permit status'),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(
+              student.hasPermit
+                  ? tr('Permit is active')
+                  : tr('Permit is inactive'),
+            ),
             value: student.hasPermit,
             onChanged: (_) => onTogglePermit(),
           ),
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 20, end: 20, bottom: 8),
-          child: Text(tr('Tap to activate or deactivate the permit.'), style: theme.textTheme.bodySmall),
+          padding: const EdgeInsetsDirectional.only(
+            start: 20,
+            end: 20,
+            bottom: 8,
+          ),
+          child: Text(
+            tr('Tap to activate or deactivate the permit.'),
+            style: theme.textTheme.bodySmall,
+          ),
         ),
         const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text(tr('Residence progress'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-                Text('${(progress * 100).round()}%', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-              ]),
-              const SizedBox(height: 14),
-              ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 12)),
-              const SizedBox(height: 12),
-              Text('${stats.residenceDays} ${tr('days completed out of')} ${student.requiredDays} ${tr('required days')}'),
-              const SizedBox(height: 4),
-              Text('${stats.remainingDays} ${tr('days remaining')}'),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        tr('Residence progress'),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${(progress * 100).round()}%',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 12,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${stats.residenceDays} ${tr('days completed out of')} ${student.requiredDays} ${tr('required days')}',
+                ),
+                const SizedBox(height: 4),
+                Text('${stats.remainingDays} ${tr('days remaining')}'),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
         metricRows(context, [
-          MetricCard(title: 'Residence days', value: '${stats.residenceDays}', icon: Icons.home_work_outlined),
+          MetricCard(
+            title: 'Residence days',
+            value: '${stats.residenceDays}',
+            icon: Icons.home_work_outlined,
+          ),
           if (student.residenceMode == 'continuous')
-            MetricCard(title: 'Absence days', value: '${stats.absenceDays}', icon: Icons.flight_takeoff),
-          MetricCard(title: 'Required period', value: '${student.requiredMonths} × 30', icon: Icons.flag_outlined),
+            MetricCard(
+              title: 'Absence days',
+              value: '${stats.absenceDays}',
+              icon: Icons.flight_takeoff,
+            ),
+          MetricCard(
+            title: 'Required period',
+            value: '${student.requiredMonths} × 30',
+            icon: Icons.flag_outlined,
+          ),
           if (student.residenceMode == 'continuous')
-            MetricCard(title: 'Leave allowance', value: '${student.leaveAllowance}', icon: Icons.beach_access_outlined),
+            MetricCard(
+              title: 'Leave allowance',
+              value: '${student.leaveAllowance}',
+              icon: Icons.beach_access_outlined,
+            ),
         ]),
         if (student.residenceMode == 'continuous') ...[
           const SizedBox(height: 16),
           InfoCard(
             title: 'Estimated completion',
             icon: Icons.event_available,
-            value: stats.projectedCompletion == null ? tr('Not available yet') : dateText(stats.projectedCompletion),
-            subtitle: tr('Based on the required residence period and recorded absences.'),
+            value: stats.projectedCompletion == null
+                ? tr('Not available yet')
+                : dateText(stats.projectedCompletion),
+            subtitle: tr(
+              'Based on the required residence period and recorded absences.',
+            ),
           ),
         ],
         const SizedBox(height: 12),
@@ -1047,13 +1232,17 @@ class DashboardPage extends StatelessWidget {
             title: 'Residence permit',
             icon: Icons.verified_user_outlined,
             value: tr('Active'),
-            subtitle: tr('The 30-day entry counter and overstay estimate are disabled.'),
+            subtitle: tr(
+              'The 30-day entry counter and overstay estimate are disabled.',
+            ),
           )
         else ...[
           InfoCard(
             title: 'Entry stay counter',
             icon: Icons.timer_outlined,
-            value: currentOpen ? '${stats.currentStayDays} / ${student.stayLimitDays}' : tr('No active stay'),
+            value: currentOpen
+                ? '${stats.currentStayDays} / ${student.stayLimitDays}'
+                : tr('No active stay'),
             subtitle: currentOpen
                 ? '${tr('Last permitted day:')} ${dateText(stats.currentStayDeadline)}'
                 : tr('Add an open travel record to start counting.'),
@@ -1063,27 +1252,45 @@ class DashboardPage extends StatelessWidget {
             title: 'Estimated overstay fine',
             icon: Icons.warning_amber_outlined,
             value: '${stats.estimatedFine} ${tr('toman')}',
-            subtitle: '${stats.overstayDays} ${tr('overstay days')} × ${student.dailyFineToman} ${tr('per day')}',
+            subtitle:
+                '${stats.overstayDays} ${tr('overstay days')} × ${student.dailyFineToman} ${tr('per day')}',
             warning: stats.overstayDays > 0,
           ),
         ],
         const SizedBox(height: 20),
-        Text(tr('Recent travel'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        Text(
+          tr('Recent travel'),
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 8),
         if (records.isEmpty)
-          Card(child: Padding(padding: const EdgeInsets.all(20), child: Text(tr('No travel records yet. Add your first entry.')))),
-        ...records.take(4).map((r) => Card(
-              child: ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.flight)),
-                title: Text('${tr('Trip')} ${numbers[r.id] ?? ''}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: travelDetails(r),
-                trailing: IconButton(
-                  tooltip: tr('Edit'),
-                  onPressed: () => onEditTrip(r),
-                  icon: const Icon(Icons.edit_outlined),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(tr('No travel records yet. Add your first entry.')),
+            ),
+          ),
+        ...records
+            .take(4)
+            .map(
+              (r) => Card(
+                child: ListTile(
+                  leading: const CircleAvatar(child: Icon(Icons.flight)),
+                  title: Text(
+                    '${tr('Trip')} ${numbers[r.id] ?? ''}',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: travelDetails(r),
+                  trailing: IconButton(
+                    tooltip: tr('Edit'),
+                    onPressed: () => onEditTrip(r),
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
                 ),
               ),
-            )),
+            ),
       ],
     );
   }
@@ -1093,20 +1300,28 @@ class DashboardPage extends StatelessWidget {
 /// to fill the remaining width.
 Widget metricRows(BuildContext context, List<Widget> cards) {
   final width = MediaQuery.sizeOf(context).width;
-  final columns = width > 1050 ? 4 : width > 650 ? 2 : 1;
+  final columns = width > 1050
+      ? 4
+      : width > 650
+      ? 2
+      : 1;
   final rows = <Widget>[];
   for (var i = 0; i < cards.length; i += columns) {
     final chunk = cards.skip(i).take(columns).toList();
     if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
-    rows.add(SizedBox(
-      height: 124,
-      child: Row(children: [
-        for (var j = 0; j < chunk.length; j++) ...[
-          if (j > 0) const SizedBox(width: 12),
-          Expanded(child: chunk[j]),
-        ],
-      ]),
-    ));
+    rows.add(
+      SizedBox(
+        height: 124,
+        child: Row(
+          children: [
+            for (var j = 0; j < chunk.length; j++) ...[
+              if (j > 0) const SizedBox(width: 12),
+              Expanded(child: chunk[j]),
+            ],
+          ],
+        ),
+      ),
+    );
   }
   return Column(children: rows);
 }
@@ -1144,8 +1359,10 @@ Widget travelDetails(TravelRecord r) {
     '${tr('Days in Iran')}: ${tripDaysInIran(r)} ${tr('day(s)')}',
     if (r.passportPage.isNotEmpty) '${tr('Entry page')}: ${r.passportPage}',
     if (r.entryTime.isNotEmpty) '${tr('Entry time')}: ${r.entryTime}',
-    if (r.exitDate != null && r.exitPassportPage.isNotEmpty) '${tr('Exit page')}: ${r.exitPassportPage}',
-    if (r.exitDate != null && r.exitTime.isNotEmpty) '${tr('Exit time')}: ${r.exitTime}',
+    if (r.exitDate != null && r.exitPassportPage.isNotEmpty)
+      '${tr('Exit page')}: ${r.exitPassportPage}',
+    if (r.exitDate != null && r.exitTime.isNotEmpty)
+      '${tr('Exit time')}: ${r.exitTime}',
     if (r.note.isNotEmpty) '${tr('Note')}: ${r.note}',
   ];
   if (lines.isEmpty) return Text(tr('Travel record'));
@@ -1175,27 +1392,48 @@ class HistoryPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Row(children: [
-          Expanded(child: Text(tr('Travel history'), style: Theme.of(context).textTheme.headlineSmall)),
-          FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: Text(tr('Add trip'))),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                tr('Travel history'),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add),
+              label: Text(tr('Add trip')),
+            ),
+          ],
+        ),
         const SizedBox(height: 12),
         if (records.isEmpty)
-          Card(child: Padding(padding: const EdgeInsets.all(20), child: Text(tr('No records yet')))),
-        ...records.map((r) => Card(
-              child: ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.flight)),
-                title: Text('${tr('Trip')} ${numbers[r.id] ?? ''}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: travelDetails(r),
-                trailing: PopupMenuButton<String>(
-                  onSelected: (v) => v == 'edit' ? onEdit(r) : onDelete(r),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'edit', child: Text(tr('Edit'))),
-                    PopupMenuItem(value: 'delete', child: Text(tr('Delete'))),
-                  ],
-                ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(tr('No records yet')),
+            ),
+          ),
+        ...records.map(
+          (r) => Card(
+            child: ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.flight)),
+              title: Text(
+                '${tr('Trip')} ${numbers[r.id] ?? ''}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-            )),
+              subtitle: travelDetails(r),
+              trailing: PopupMenuButton<String>(
+                onSelected: (v) => v == 'edit' ? onEdit(r) : onDelete(r),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'edit', child: Text(tr('Edit'))),
+                  PopupMenuItem(value: 'delete', child: Text(tr('Delete'))),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -1225,55 +1463,71 @@ class SettingsPage extends StatelessWidget {
         Text(tr('Settings'), style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 12),
         Card(
-          child: Column(children: [
-            ListTile(
-              leading: const Icon(Icons.person_outline),
-              title: Text(student.name),
-              subtitle: Text(tr('Student profile')),
-              trailing: const Icon(Icons.edit),
-              onTap: onEdit,
-            ),
-            const Divider(height: 1),
-            ListTile(
-              leading: const Icon(Icons.calendar_month),
-              title: Text(tr('Residence start date')),
-              subtitle: Text(dateText(student.startDate)),
-            ),
-            const Divider(height: 1),
-            ListTile(
-              leading: const Icon(Icons.language),
-              title: Text(tr('Language')),
-              subtitle: Text(language == 'ar' ? tr('Arabic') : tr('English')),
-              onTap: () => _languageDialog(context),
-            ),
-          ]),
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: Text(student.name),
+                subtitle: Text(tr('Student profile')),
+                trailing: const Icon(Icons.edit),
+                onTap: onEdit,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.calendar_month),
+                title: Text(tr('Residence start date')),
+                subtitle: Text(dateText(student.startDate)),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(tr('Language')),
+                subtitle: Text(language == 'ar' ? tr('Arabic') : tr('English')),
+                onTap: () => _languageDialog(context),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         Card(
-          child: Column(children: [
-            ListTile(
-              leading: const Icon(Icons.code),
-              title: Text(tr('Developer')),
-              subtitle: Text(appLanguage == 'ar' ? developerNameAr : developerNameEn),
-            ),
-            const Divider(height: 1),
-            ListTile(
-              leading: const InstagramLogo(size: 26),
-              title: Text(instagramHandle, textDirection: ui.TextDirection.ltr, textAlign: TextAlign.start),
-              subtitle: Text(tr('Instagram')),
-              trailing: const Icon(Icons.open_in_new),
-              onTap: () => openInstagram(context),
-            ),
-          ]),
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.code),
+                title: Text(tr('Developer')),
+                subtitle: Text(
+                  appLanguage == 'ar' ? developerNameAr : developerNameEn,
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const InstagramLogo(size: 26),
+                title: Text(
+                  instagramHandle,
+                  textDirection: ui.TextDirection.ltr,
+                  textAlign: TextAlign.start,
+                ),
+                subtitle: Text(tr('Instagram')),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => openInstagram(context),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        OutlinedButton.icon(onPressed: onEdit, icon: const Icon(Icons.edit), label: Text(tr('Edit student'))),
+        OutlinedButton.icon(
+          onPressed: onEdit,
+          icon: const Icon(Icons.edit),
+          label: Text(tr('Edit student')),
+        ),
         const SizedBox(height: 8),
         TextButton.icon(
           onPressed: onDelete,
           icon: const Icon(Icons.delete_outline),
           label: Text(tr('Delete current student')),
-          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
         ),
       ],
     );
@@ -1284,26 +1538,20 @@ class SettingsPage extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(tr('Language')),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          RadioListTile<String>(
-            value: 'ar',
-            groupValue: language,
-            title: const Text('العربية'),
-            onChanged: (v) {
-              Navigator.pop(ctx);
-              if (v != null) onChangeLanguage(v);
-            },
+        content: RadioGroup<String>(
+          groupValue: language,
+          onChanged: (v) {
+            Navigator.pop(ctx);
+            if (v != null) onChangeLanguage(v);
+          },
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<String>(value: 'ar', title: Text('العربية')),
+              RadioListTile<String>(value: 'en', title: Text('English')),
+            ],
           ),
-          RadioListTile<String>(
-            value: 'en',
-            groupValue: language,
-            title: const Text('English'),
-            onChanged: (v) {
-              Navigator.pop(ctx);
-              if (v != null) onChangeLanguage(v);
-            },
-          ),
-        ]),
+        ),
       ),
     );
   }
@@ -1313,25 +1561,45 @@ class MetricCard extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
-  const MetricCard({super.key, required this.title, required this.value, required this.icon});
+  const MetricCard({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            Icon(icon, size: 28, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(tr(title), maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Icon(icon, size: 28, color: Theme.of(context).colorScheme.primary),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  tr(title),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 4),
-                Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-              ]),
+                Text(
+                  value,
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
-          ]),
-        ),
-      );
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class InfoCard extends StatelessWidget {
@@ -1351,34 +1619,61 @@ class InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = warning ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary;
+    final color = warning
+        ? Theme.of(context).colorScheme.error
+        : Theme.of(context).colorScheme.primary;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr(title), style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 5),
-              Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: warning ? color : null)),
-              const SizedBox(height: 3),
-              Text(tr(subtitle), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            ]),
-          ),
-        ]),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr(title),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    value,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: warning ? color : null,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    tr(subtitle),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-Future<Student?> showStudentDialog(BuildContext context, {Student? student}) async {
+Future<Student?> showStudentDialog(
+  BuildContext context, {
+  Student? student,
+}) async {
   final formKey = GlobalKey<FormState>();
   final name = TextEditingController(text: student?.name ?? '');
   final months = TextEditingController(text: '${student?.requiredMonths ?? 9}');
   final leave = TextEditingController(text: '${student?.leaveAllowance ?? 60}');
-  final stayLimit = TextEditingController(text: '${student?.stayLimitDays ?? 30}');
+  final stayLimit = TextEditingController(
+    text: '${student?.stayLimitDays ?? 30}',
+  );
   final fine = TextEditingController(text: '${student?.dailyFineToman ?? 500}');
   DateTime startDate = student?.startDate ?? DateTime.now();
   DateTime? studyEndDate = student?.studyEndDate;
@@ -1390,104 +1685,144 @@ Future<Student?> showStudentDialog(BuildContext context, {Student? student}) asy
     barrierDismissible: false,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setLocal) => AlertDialog(
-        title: Text(student == null ? tr('Create student profile') : tr('Edit student')),
+        title: Text(
+          student == null ? tr('Create student profile') : tr('Edit student'),
+        ),
         content: SizedBox(
-          width: (MediaQuery.sizeOf(ctx).width - 80).clamp(280.0, 460.0).toDouble(),
+          width: (MediaQuery.sizeOf(ctx).width - 80)
+              .clamp(280.0, 460.0)
+              .toDouble(),
           child: Form(
             key: formKey,
             child: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                TextFormField(
-                  controller: name,
-                  decoration: InputDecoration(labelText: tr('Name')),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? tr('Please enter a name.') : null,
-                ),
-                const SizedBox(height: 12),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr('Residence start date')),
-                  subtitle: Text(dateText(startDate)),
-                  trailing: const Icon(Icons.calendar_month),
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: ctx,
-                      initialDate: startDate,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100),
-                    );
-                    if (picked != null) setLocal(() => startDate = picked);
-                  },
-                ),
-                DropdownButtonFormField<String>(
-                  initialValue: mode,
-                  decoration: InputDecoration(labelText: tr('Residence mode')),
-                  items: [
-                    DropdownMenuItem(value: 'continuous', child: Text(tr('Continuous'))),
-                    DropdownMenuItem(value: 'accumulated', child: Text(tr('Accumulated'))),
-                  ],
-                  onChanged: (v) => setLocal(() {
-                    if (v == null || v == mode) return;
-                    mode = v;
-                    // Default required period per mode; still editable afterwards.
-                    months.text = v == 'continuous' ? '9' : '6';
-                  }),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: months,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: tr('Required months')),
-                  validator: (v) => int.tryParse(v ?? '') == null || int.parse(v!) <= 0 ? tr('Invalid number.') : null,
-                ),
-                if (mode == 'continuous') ...[
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: name,
+                    decoration: InputDecoration(labelText: tr('Name')),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? tr('Please enter a name.')
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr('Residence start date')),
+                    subtitle: Text(dateText(startDate)),
+                    trailing: const Icon(Icons.calendar_month),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: startDate,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) setLocal(() => startDate = picked);
+                    },
+                  ),
+                  DropdownButtonFormField<String>(
+                    initialValue: mode,
+                    decoration: InputDecoration(
+                      labelText: tr('Residence mode'),
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'continuous',
+                        child: Text(tr('Continuous')),
+                      ),
+                      DropdownMenuItem(
+                        value: 'accumulated',
+                        child: Text(tr('Accumulated')),
+                      ),
+                    ],
+                    onChanged: (v) => setLocal(() {
+                      if (v == null || v == mode) return;
+                      mode = v;
+                      // Default required period per mode; still editable afterwards.
+                      months.text = v == 'continuous' ? '9' : '6';
+                    }),
+                  ),
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: leave,
+                    controller: months,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: tr('Leave allowance (days)')),
-                    validator: (v) => int.tryParse(v ?? '') == null || int.parse(v!) < 0 ? tr('Invalid number.') : null,
+                    decoration: InputDecoration(
+                      labelText: tr('Required months'),
+                    ),
+                    validator: (v) =>
+                        int.tryParse(v ?? '') == null || int.parse(v!) <= 0
+                        ? tr('Invalid number.')
+                        : null,
+                  ),
+                  if (mode == 'continuous') ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: leave,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: tr('Leave allowance (days)'),
+                      ),
+                      validator: (v) =>
+                          int.tryParse(v ?? '') == null || int.parse(v!) < 0
+                          ? tr('Invalid number.')
+                          : null,
+                    ),
+                  ],
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr('Study end date (optional)')),
+                    subtitle: Text(dateText(studyEndDate)),
+                    trailing: const Icon(Icons.event),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: studyEndDate ?? startDate,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) setLocal(() => studyEndDate = picked);
+                    },
+                  ),
+                  TextFormField(
+                    controller: stayLimit,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: tr('30-day stay limit'),
+                    ),
+                    validator: (v) =>
+                        int.tryParse(v ?? '') == null || int.parse(v!) <= 0
+                        ? tr('Invalid number.')
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: fine,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: tr('Daily fine estimate (toman)'),
+                    ),
+                    validator: (v) =>
+                        int.tryParse(v ?? '') == null || int.parse(v!) < 0
+                        ? tr('Invalid number.')
+                        : null,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr('Residence permit status')),
+                    value: permit,
+                    onChanged: (v) => setLocal(() => permit = v),
                   ),
                 ],
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr('Study end date (optional)')),
-                  subtitle: Text(dateText(studyEndDate)),
-                  trailing: const Icon(Icons.event),
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: ctx,
-                      initialDate: studyEndDate ?? startDate,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100),
-                    );
-                    if (picked != null) setLocal(() => studyEndDate = picked);
-                  },
-                ),
-                TextFormField(
-                  controller: stayLimit,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: tr('30-day stay limit')),
-                  validator: (v) => int.tryParse(v ?? '') == null || int.parse(v!) <= 0 ? tr('Invalid number.') : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: fine,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: tr('Daily fine estimate (toman)')),
-                  validator: (v) => int.tryParse(v ?? '') == null || int.parse(v!) < 0 ? tr('Invalid number.') : null,
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr('Residence permit status')),
-                  value: permit,
-                  onChanged: (v) => setLocal(() => permit = v),
-                ),
-              ]),
+              ),
             ),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('Cancel')),
+          ),
           FilledButton(
             onPressed: () {
               if (!formKey.currentState!.validate()) return;
@@ -1523,7 +1858,9 @@ Future<TravelRecord?> showTravelDialog(
   final formKey = GlobalKey<FormState>();
   final entryPassport = TextEditingController(text: record?.passportPage ?? '');
   final entryTime = TextEditingController(text: record?.entryTime ?? '');
-  final exitPassport = TextEditingController(text: record?.exitPassportPage ?? '');
+  final exitPassport = TextEditingController(
+    text: record?.exitPassportPage ?? '',
+  );
   final exitTime = TextEditingController(text: record?.exitTime ?? '');
   final note = TextEditingController(text: record?.note ?? '');
   DateTime entryDate = record?.entryDate ?? DateTime.now();
@@ -1536,7 +1873,8 @@ Future<TravelRecord?> showTravelDialog(
   void focusAfterPick(FocusNode node) =>
       WidgetsBinding.instance.addPostFrameCallback((_) => node.requestFocus());
 
-  Future<DateTime?> chooseDate(BuildContext ctx, DateTime initial) => showDatePicker(
+  Future<DateTime?> chooseDate(BuildContext ctx, DateTime initial) =>
+      showDatePicker(
         context: ctx,
         initialDate: initial,
         firstDate: DateTime(2000),
@@ -1550,70 +1888,121 @@ Future<TravelRecord?> showTravelDialog(
       builder: (ctx, setLocal) => AlertDialog(
         title: Text(record == null ? tr('Add trip') : tr('Edit travel record')),
         content: SizedBox(
-          width: (MediaQuery.sizeOf(ctx).width - 80).clamp(280.0, 440.0).toDouble(),
+          width: (MediaQuery.sizeOf(ctx).width - 80)
+              .clamp(280.0, 440.0)
+              .toDouble(),
           child: Form(
             key: formKey,
             child: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr('Entry date to Iran')),
-                  subtitle: Text(dateText(entryDate)),
-                  trailing: const Icon(Icons.login),
-                  onTap: () async {
-                    final picked = await chooseDate(ctx, entryDate);
-                    if (picked != null) {
-                      setLocal(() => entryDate = picked);
-                      focusAfterPick(entryPageFocus);
-                    }
-                  },
-                ),
-                TextField(controller: entryPassport, focusNode: entryPageFocus, decoration: InputDecoration(labelText: tr('Entry passport page (optional)'))),
-                const SizedBox(height: 12),
-                TextField(controller: entryTime, decoration: InputDecoration(labelText: tr('Entry time (optional)'), hintText: 'HH:mm')),
-                const SizedBox(height: 4),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr('Still inside Iran'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text(tr('Open stay: no exit date or exit page will be recorded.')),
-                  value: stillInside,
-                  onChanged: (v) => setLocal(() => stillInside = v),
-                ),
-                if (!stillInside) ...[
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(tr('Exit date from Iran')),
-                    subtitle: Text(dateText(exitDate)),
-                    trailing: const Icon(Icons.logout),
+                    title: Text(tr('Entry date to Iran')),
+                    subtitle: Text(dateText(entryDate)),
+                    trailing: const Icon(Icons.login),
                     onTap: () async {
-                      final picked = await chooseDate(ctx, exitDate ?? entryDate);
+                      final picked = await chooseDate(ctx, entryDate);
                       if (picked != null) {
-                        setLocal(() => exitDate = picked);
-                        focusAfterPick(exitPageFocus);
+                        setLocal(() => entryDate = picked);
+                        focusAfterPick(entryPageFocus);
                       }
                     },
                   ),
-                  TextField(controller: exitPassport, focusNode: exitPageFocus, decoration: InputDecoration(labelText: tr('Exit passport page (optional)'))),
+                  TextField(
+                    controller: entryPassport,
+                    focusNode: entryPageFocus,
+                    decoration: InputDecoration(
+                      labelText: tr('Entry passport page (optional)'),
+                    ),
+                  ),
                   const SizedBox(height: 12),
-                  TextField(controller: exitTime, decoration: InputDecoration(labelText: tr('Exit time (optional)'), hintText: 'HH:mm')),
+                  TextField(
+                    controller: entryTime,
+                    decoration: InputDecoration(
+                      labelText: tr('Entry time (optional)'),
+                      hintText: 'HH:mm',
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      tr('Still inside Iran'),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      tr(
+                        'Open stay: no exit date or exit page will be recorded.',
+                      ),
+                    ),
+                    value: stillInside,
+                    onChanged: (v) => setLocal(() => stillInside = v),
+                  ),
+                  if (!stillInside) ...[
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(tr('Exit date from Iran')),
+                      subtitle: Text(dateText(exitDate)),
+                      trailing: const Icon(Icons.logout),
+                      onTap: () async {
+                        final picked = await chooseDate(
+                          ctx,
+                          exitDate ?? entryDate,
+                        );
+                        if (picked != null) {
+                          setLocal(() => exitDate = picked);
+                          focusAfterPick(exitPageFocus);
+                        }
+                      },
+                    ),
+                    TextField(
+                      controller: exitPassport,
+                      focusNode: exitPageFocus,
+                      decoration: InputDecoration(
+                        labelText: tr('Exit passport page (optional)'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: exitTime,
+                      decoration: InputDecoration(
+                        labelText: tr('Exit time (optional)'),
+                        hintText: 'HH:mm',
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: note,
+                    decoration: InputDecoration(
+                      labelText: tr('Note (optional)'),
+                    ),
+                  ),
                 ],
-                const SizedBox(height: 12),
-                TextField(controller: note, decoration: InputDecoration(labelText: tr('Note (optional)'))),
-              ]),
+              ),
             ),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('Cancel')),
+          ),
           FilledButton(
             onPressed: () {
               if (!stillInside) {
                 if (exitDate == null) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Please choose an exit date.'))));
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    SnackBar(content: Text(tr('Please choose an exit date.'))),
+                  );
                   return;
                 }
                 if (dateOnly(exitDate!).isBefore(dateOnly(entryDate))) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Please enter valid values.'))));
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    SnackBar(content: Text(tr('Please enter valid values.'))),
+                  );
                   return;
                 }
               }
