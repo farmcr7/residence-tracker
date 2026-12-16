@@ -220,7 +220,7 @@ void _showProgressDialog(BuildContext context, ValueNotifier<double?> progress) 
       title: Text(tr('Downloading update...')),
       content: ValueListenableBuilder<double?>(
         valueListenable: progress,
-        builder: (_, value, __) => Column(mainAxisSize: MainAxisSize.min, children: [
+        builder: (_, value, _) => Column(mainAxisSize: MainAxisSize.min, children: [
           LinearProgressIndicator(value: value),
           const SizedBox(height: 12),
           Text(value == null ? '' : '${(value * 100).round()}%'),
