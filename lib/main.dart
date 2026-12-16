@@ -17,6 +17,8 @@ const String developerNameAr = 'عبدالله احمد حسن';
 const String developerNameEn = 'Abdullah Ahmed Hassan';
 const String instagramHandle = '@aarmcr7';
 const String instagramUrl = 'https://www.instagram.com/aarmcr7/';
+const String githubHandle = '@farmcr7';
+const String githubUrl = 'https://github.com/farmcr7';
 
 /// Instagram logo drawn in code (no image or extra package needed).
 class InstagramLogo extends StatelessWidget {
@@ -69,7 +71,7 @@ class _InstagramLogoPainter extends CustomPainter {
 // ---------------------------------------------------------------------------
 
 /// Must match the release tag you publish (tag v1.0.1 -> '1.0.1').
-const String appVersion = '1.0.2';
+const String appVersion = '1.0.3';
 const String updateRepo = 'farmcr7/residence-tracker';
 
 class UpdateInfo {
@@ -285,6 +287,20 @@ Future<void> openInstagram(BuildContext context) async {
   } catch (_) {}
   if (!opened && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Could not open the link.'))));
+  }
+}
+
+Future<void> openGitHub(BuildContext context) async {
+  var opened = false;
+  try {
+    opened = await launchUrl(
+      Uri.parse(githubUrl),
+      mode: LaunchMode.externalApplication,
+    );
+  } catch (_) {}
+  if (!opened && context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(tr('Could not open the link.'))));
   }
 }
 
@@ -1498,6 +1514,14 @@ class SettingsPage extends StatelessWidget {
               subtitle: Text(tr('Instagram')),
               trailing: const Icon(Icons.open_in_new),
               onTap: () => openInstagram(context),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.code),
+              title: const Text(githubHandle, textDirection: ui.TextDirection.ltr, textAlign: TextAlign.start),
+              subtitle: const Text('GitHub'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => openGitHub(context),
             ),
           ]),
         ),
