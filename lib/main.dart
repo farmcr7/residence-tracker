@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:crypto/crypto.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -71,7 +72,7 @@ class _InstagramLogoPainter extends CustomPainter {
 // ---------------------------------------------------------------------------
 
 /// Must match the release tag you publish (tag v1.0.1 -> '1.0.1').
-const String appVersion = '1.0.4';
+const String appVersion = '1.0.5';
 const String updateRepo = 'farmcr7/residence-tracker';
 
 class UpdateInfo {
@@ -1517,7 +1518,7 @@ class SettingsPage extends StatelessWidget {
             ),
             const Divider(height: 1),
             ListTile(
-              leading: const Icon(Icons.code),
+              leading: const FaIcon(FontAwesomeIcons.github),
               title: const Text(githubHandle, textDirection: ui.TextDirection.ltr, textAlign: TextAlign.start),
               subtitle: const Text('GitHub'),
               trailing: const Icon(Icons.open_in_new),
