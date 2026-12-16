@@ -73,7 +73,7 @@ class _InstagramLogoPainter extends CustomPainter {
 // ---------------------------------------------------------------------------
 
 /// Must match the release tag you publish (tag v1.0.1 -> '1.0.1').
-const String appVersion = '1.0.6';
+const String appVersion = '1.0.7';
 const String updateRepo = 'farmcr7/residence-tracker';
 
 class UpdateInfo {
@@ -465,6 +465,12 @@ String tr(String key) {
     'Permit is inactive': 'الإقامة الرسمية غير مفعّلة',
     'Tap to activate or deactivate the permit.': 'اضغط لتفعيل أو إيقاف الإقامة الرسمية.',
     'Residence progress': 'تقدم الإقامة',
+    'Starting out': 'بداية المشوار',
+    'Keep going': 'كمل، تكدر!',
+    'Halfway there': 'وصلت نص الطريق',
+    'Great progress': 'تقدمك حلو!',
+    'Almost there': 'قربت توصل!',
+    'Residence completed!': 'كملت مدة الإقامة! 🎉',
     'Residence days': 'أيام الإقامة',
     'Absence days': 'أيام الأجازة المستخدمة',
     'Required period': 'الأقامة المطلوبة',
@@ -1298,6 +1304,24 @@ class _StudentHomeState extends State<StudentHome> {
   }
 }
 
+String _residenceProgressMood(double progress) {
+  if (progress >= 1) return 'Residence completed!';
+  if (progress >= 0.8) return 'Almost there';
+  if (progress >= 0.6) return 'Great progress';
+  if (progress >= 0.4) return 'Halfway there';
+  if (progress >= 0.2) return 'Keep going';
+  return 'Starting out';
+}
+
+String _residenceProgressEmoji(double progress) {
+  if (progress >= 1) return '🥳';
+  if (progress >= 0.8) return '😄';
+  if (progress >= 0.6) return '🙂';
+  if (progress >= 0.4) return '😐';
+  if (progress >= 0.2) return '😕';
+  return '😢';
+}
+
 class DashboardPage extends StatelessWidget {
   final Student student;
   final List<TravelRecord> records;
@@ -1318,6 +1342,8 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final stats = calculateStats(student, records, DateTime.now());
     final progress = (stats.residenceDays / student.requiredDays).clamp(0.0, 1.0).toDouble();
+    final progressMood = _residenceProgressMood(progress);
+    final progressEmoji = _residenceProgressEmoji(progress);
     final currentOpen = records.any((r) => r.exitDate == null);
     final theme = Theme.of(context);
     final numbers = tripNumbers(records);
@@ -1355,7 +1381,18 @@ class DashboardPage extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: Text(tr('Residence progress'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+                Text(progressEmoji, style: const TextStyle(fontSize: 32)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr('Residence progress'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      Text(tr(progressMood), style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
                 Text('${(progress * 100).round()}%', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
               ]),
               const SizedBox(height: 14),
