@@ -3,7 +3,7 @@
 ; Non-commercial use only.
 
 #define MyAppName "Residence Tracker"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "Abdullah GForce"
 #define MyAppURL "https://github.com/farmcr7/residence-tracker"
 #define MyAppExeName "iran_residence_tracker.exe"
@@ -34,7 +34,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
 ; Remove the following line to run in administrative install mode (install for all users).
 PrivilegesRequired=lowest
-OutputBaseFilename=ResidenceTrackerSetup
+OutputBaseFilename=ResidenceTrackerSetup_1.0.2
 SolidCompression=yes
 WizardStyle=classic windows11
 

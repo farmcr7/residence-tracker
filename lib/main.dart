@@ -69,7 +69,7 @@ class _InstagramLogoPainter extends CustomPainter {
 // ---------------------------------------------------------------------------
 
 /// Must match the release tag you publish (tag v1.0.1 -> '1.0.1').
-const String appVersion = '1.0.1';
+const String appVersion = '1.0.2';
 const String updateRepo = 'farmcr7/residence-tracker';
 
 class UpdateInfo {
