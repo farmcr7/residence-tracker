@@ -2,7 +2,7 @@ name: residence_tracker
 description: Residence Tracker Desktop Application
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.14.0
@@ -20,6 +20,7 @@ dependencies:
 
   material_ui: any
   url_launcher: ^6.3.3
+  crypto: ^3.0.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

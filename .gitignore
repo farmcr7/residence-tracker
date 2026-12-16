@@ -49,3 +49,4 @@ app.*.map.json
 iran_residence_tracker_backup.db
 iran_residence_tracker_v2_backup.db
 /android/build/
+/Output/
