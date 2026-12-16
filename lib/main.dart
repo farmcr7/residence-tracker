@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:crypto/crypto.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -72,7 +73,7 @@ class _InstagramLogoPainter extends CustomPainter {
 // ---------------------------------------------------------------------------
 
 /// Must match the release tag you publish (tag v1.0.1 -> '1.0.1').
-const String appVersion = '1.0.5';
+const String appVersion = '1.0.6';
 const String updateRepo = 'farmcr7/residence-tracker';
 
 class UpdateInfo {
@@ -81,12 +82,14 @@ class UpdateInfo {
   final String? windowsUrl;
   final String? windowsDigest;
   final String? androidUrl;
+  final String? androidDigest;
   const UpdateInfo({
     required this.version,
     required this.notes,
     this.windowsUrl,
     this.windowsDigest,
     this.androidUrl,
+    this.androidDigest,
   });
 }
 
@@ -125,7 +128,7 @@ Future<UpdateCheck> checkForUpdate() async {
     final tag = (json['tag_name'] as String?) ?? '';
     if (tag.isEmpty) return const UpdateCheck(failed: true);
     if (!_isNewerVersion(tag, appVersion)) return const UpdateCheck();
-    String? winUrl, winDigest, apkUrl;
+    String? winUrl, winDigest, apkUrl, apkDigest;
     for (final asset in (json['assets'] as List? ?? const [])) {
       final name = ((asset as Map)['name'] as String? ?? '').toLowerCase();
       final url = asset['browser_download_url'] as String?;
@@ -134,6 +137,7 @@ Future<UpdateCheck> checkForUpdate() async {
         winDigest = asset['digest'] as String?;
       } else if (name.endsWith('.apk') && apkUrl == null) {
         apkUrl = url;
+        apkDigest = asset['digest'] as String?;
       }
     }
     return UpdateCheck(
@@ -143,6 +147,7 @@ Future<UpdateCheck> checkForUpdate() async {
         windowsUrl: winUrl,
         windowsDigest: winDigest,
         androidUrl: apkUrl,
+        androidDigest: apkDigest,
       ),
     );
   } catch (_) {
@@ -192,27 +197,22 @@ Future<void> runUpdateFlow(BuildContext context, {required bool manual}) async {
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Later'))),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(Platform.isWindows ? tr('Update now') : tr('Download update')),
+          child: Text(tr('Update now')),
         ),
       ],
     ),
   );
   if (accepted != true || !context.mounted) return;
   if (Platform.isAndroid) {
-    // Android does not allow silent self-updates outside the Play Store:
-    // open the APK download, then the user taps it to install.
-    try {
-      await launchUrl(Uri.parse(info.androidUrl!), mode: LaunchMode.externalApplication);
-    } catch (_) {
-      say(tr('Could not open the link.'));
-    }
+    await _installAndroidUpdate(context, info);
     return;
   }
   await _installWindowsUpdate(context, info);
 }
 
-Future<void> _installWindowsUpdate(BuildContext context, UpdateInfo info) async {
-  final progress = ValueNotifier<double?>(null);
+const MethodChannel _installerChannel = MethodChannel('residence_tracker/installer');
+
+void _showProgressDialog(BuildContext context, ValueNotifier<double?> progress) {
   showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -228,13 +228,27 @@ Future<void> _installWindowsUpdate(BuildContext context, UpdateInfo info) async 
       ),
     ),
   );
+}
+
+/// Downloads [url] into [dir] and checks it against the SHA-256 that GitHub
+/// publishes for the release asset. Throws on any failure.
+Future<File> _downloadVerified(
+  String url,
+  String fileName,
+  String? digest,
+  Directory dir,
+  ValueNotifier<double?> progress,
+) async {
+  if (digest == null || !RegExp(r'^sha256:[0-9a-fA-F]{64}$').hasMatch(digest)) {
+    throw const FormatException('missing or invalid SHA-256 digest');
+  }
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   try {
-    final req = await client.getUrl(Uri.parse(info.windowsUrl!));
+    final req = await client.getUrl(Uri.parse(url));
     req.headers.set('User-Agent', 'residence-tracker');
     final res = await req.close();
     if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
-    final file = File(p.join(Directory.systemTemp.path, 'ResidenceTrackerSetup_${info.version}.exe'));
+    final file = File(p.join(dir.path, fileName));
     final sink = file.openWrite();
     var received = 0;
     final total = res.contentLength;
@@ -244,40 +258,115 @@ Future<void> _installWindowsUpdate(BuildContext context, UpdateInfo info) async 
       if (total > 0) progress.value = received / total;
     }
     await sink.close();
-
-    // Verify the download against the SHA-256 that GitHub publishes for the asset.
-    final digest = info.windowsDigest;
-    if (digest == null || !RegExp(r'^sha256:[0-9a-fA-F]{64}$').hasMatch(digest)) {
-      await file.delete();
-      throw const FormatException('missing or invalid SHA-256 digest');
-    }
     final actual = (await sha256.bind(file.openRead()).first).toString();
     if (actual != digest.substring(7).toLowerCase()) {
       await file.delete();
       throw const FormatException('checksum mismatch');
     }
+    return file;
+  } finally {
+    client.close(force: true);
+  }
+}
 
-    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+Future<void> _installWindowsUpdate(BuildContext context, UpdateInfo info) async {
+  final progress = ValueNotifier<double?>(null);
+  var dialogOpen = true;
+  void closeDialog() {
+    if (dialogOpen && context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+    dialogOpen = false;
+  }
+
+  _showProgressDialog(context, progress);
+  try {
+    final file = await _downloadVerified(
+      info.windowsUrl!,
+      'ResidenceTrackerSetup_${info.version}.exe',
+      info.windowsDigest,
+      Directory.systemTemp,
+      progress,
+    );
+    closeDialog();
+    // /VERYSILENT: no installer window at all. The installer relaunches the app when done.
     await Process.start(
       file.path,
-      [
-        '/SILENT',
-        '/SUPPRESSMSGBOXES',
-        '/NORESTART',
-        '/CLOSEAPPLICATIONS',
-        '/RESTARTAPPLICATIONS',
-      ],
+      ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/RESTARTAPPLICATIONS'],
       mode: ProcessStartMode.detached,
     );
     // Exit so the installer can replace the program files.
     exit(0);
   } catch (_) {
+    closeDialog();
     if (context.mounted) {
-      Navigator.of(context, rootNavigator: true).pop();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Update failed. Please try again later.'))));
     }
-  } finally {
-    client.close(force: true);
+  }
+}
+
+Future<void> _installAndroidUpdate(BuildContext context, UpdateInfo info) async {
+  void say(String text) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  // One-time permission: "install unknown apps" for this app.
+  try {
+    final allowed = await _installerChannel.invokeMethod<bool>('canInstall') ?? false;
+    if (!context.mounted) return;
+    if (!allowed) {
+      final openSettings = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(tr('Permission needed')),
+          content: Text(tr('To update inside the app, allow installing apps from this app, then come back and press Update again.')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Open settings'))),
+          ],
+        ),
+      );
+      if (openSettings == true) await _installerChannel.invokeMethod('openInstallSettings');
+      return;
+    }
+  } catch (_) {
+    say(tr('Update failed. Please try again later.'));
+    return;
+  }
+
+  final progress = ValueNotifier<double?>(null);
+  var dialogOpen = true;
+  void closeDialog() {
+    if (dialogOpen && context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+    dialogOpen = false;
+  }
+
+  _showProgressDialog(context, progress);
+  try {
+    final dir = await getTemporaryDirectory();
+    // Remove leftovers from earlier updates.
+    for (final entity in dir.listSync()) {
+      if (entity is File && p.basename(entity.path).startsWith('ResidenceTrackerUpdate_')) {
+        try {
+          entity.deleteSync();
+        } catch (_) {}
+      }
+    }
+    final file = await _downloadVerified(
+      info.androidUrl!,
+      'ResidenceTrackerUpdate_${info.version}.apk',
+      info.androidDigest,
+      dir,
+      progress,
+    );
+    closeDialog();
+    // Opens Android's own install screen (one confirmation tap).
+    await _installerChannel.invokeMethod('installApk', {'path': file.path});
+  } catch (_) {
+    closeDialog();
+    say(tr('Update failed. Please try again later.'));
   }
 }
 
@@ -343,6 +432,9 @@ String tr(String key) {
     'Download update': 'تنزيل التحديث',
     'Downloading update...': 'جارٍ تنزيل التحديث...',
     'Update failed. Please try again later.': 'فشل التحديث. حاول مرة أخرى لاحقاً.',
+    'Permission needed': 'مطلوب إذن',
+    'To update inside the app, allow installing apps from this app, then come back and press Update again.': 'حتى يتحدث البرنامج من داخله، اسمح بتثبيت التطبيقات من هذا البرنامج، ثم ارجع واضغط تحديث مرة ثانية.',
+    'Open settings': 'فتح الإعدادات',
     'Entry date to Iran': 'تاريخ الدخول إلى إيران',
     'Exit date from Iran': 'تاريخ الخروج من إيران',
     'Days in Iran': 'مدة البقاء في إيران',
